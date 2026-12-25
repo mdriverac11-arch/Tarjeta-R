@@ -1,0 +1,769 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Rodrigo, mi corazón — Feliz Navidad</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Poppins"', 'sans-serif'],
+                    },
+                    colors: {
+                        midnight: '#0c1428',
+                        burgundy: '#5a1324',
+                        cream: '#fdf8f0',
+                        gold: '#e6c27a',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fondo de cielo nocturno invernal elegante */
+        body {
+            background: radial-gradient(circle at top center, #1b2845 0%, #0c1428 48%, #3f0e1c 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #fdf8f0;
+        }
+
+        /* Canvas de nieve */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Estrellas parpadeantes */
+        .star {
+            position: fixed;
+            background: #fdf8f0;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: twinkle var(--duration) ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 0.9; transform: scale(1.25); }
+        }
+
+        /* Efecto de sobre 3D */
+        .envelope-wrapper {
+            perspective: 1200px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 310px;
+            height: 205px;
+            background: #f5ebd9;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 45px rgba(230, 194, 122, 0.28);
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s ease;
+        }
+
+        @media (min-width: 640px) {
+            .envelope {
+                width: 390px;
+                height: 255px;
+            }
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: #ebdcb9;
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 4;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.12));
+        }
+
+        .envelope-left {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 55%;
+            height: 100%;
+            background: #efe3ca;
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+            border-radius: 0 0 0 12px;
+            z-index: 2;
+        }
+
+        .envelope-right {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 55%;
+            height: 100%;
+            background: #e8d9b8;
+            clip-path: polygon(100% 0, 0 50%, 100% 100%);
+            border-radius: 0 0 12px 0;
+            z-index: 2;
+        }
+
+        .envelope-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: #f5ebd9;
+            clip-path: polygon(0 100%, 50% 0, 100% 100%);
+            border-radius: 0 0 12px 12px;
+            z-index: 3;
+        }
+
+        .envelope-letter-preview {
+            position: absolute;
+            bottom: 10px;
+            left: 5%;
+            width: 90%;
+            height: 85%;
+            background: #fffcf7;
+            border-radius: 8px;
+            z-index: 1;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Sello de cera dorado con iniciales M & R */
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 74px;
+            height: 74px;
+            background: radial-gradient(circle at 30% 30%, #f3d79b 0%, #cfa24e 65%, #997126 100%);
+            border-radius: 50%;
+            z-index: 5;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.45), inset 0 2px 5px rgba(255,255,255,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            border: 2px solid #b58938;
+        }
+
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        .envelope.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        .envelope.open .envelope-letter-preview {
+            transform: translateY(-60%);
+        }
+
+        /* Flotación suave */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Tarjetas de regalos simbólicos (transición limpia sin conflictos 3D) */
+        .gift-card {
+            position: relative;
+            cursor: pointer;
+            min-height: 210px;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+
+        .gift-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .gift-card:active {
+            transform: scale(0.98);
+        }
+
+        .gift-front,
+        .gift-back {
+            transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 1.25rem;
+        }
+
+        .gift-front {
+            display: flex;
+            opacity: 1;
+            transform: scale(1);
+            min-height: 210px;
+        }
+
+        .gift-back {
+            display: none;
+            opacity: 0;
+            transform: scale(0.96);
+            min-height: 210px;
+        }
+
+        .gift-card.abierto {
+            box-shadow: 0 0 28px rgba(230, 194, 122, 0.45), 0 18px 36px rgba(0, 0, 0, 0.45);
+        }
+
+        .gift-card.abierto .gift-front {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .gift-card.abierto .gift-back {
+            display: flex;
+            opacity: 1;
+            transform: scale(1);
+            animation: giftReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes giftReveal {
+            from {
+                opacity: 0;
+                transform: scale(0.94);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Listón decorativo para paquete de regalo */
+        .gift-ribbon-v {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 10px;
+            transform: translateX(-50%);
+            background: rgba(230, 194, 122, 0.22);
+            pointer-events: none;
+        }
+
+        .gift-ribbon-h {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 10px;
+            transform: translateY(-50%);
+            background: rgba(230, 194, 122, 0.22);
+            pointer-events: none;
+        }
+
+        /* Textura de papel suave */
+        .paper-texture {
+            background-color: #fdf8f0;
+            background-image: radial-gradient(rgba(184, 148, 86, 0.08) 1px, transparent 0);
+            background-size: 20px 20px;
+        }
+
+        /* Luz cálida de guirnalda */
+        .fairy-glow {
+            box-shadow: 0 0 12px 2px rgba(230, 194, 122, 0.8);
+        }
+
+        /* Animación de entrada */
+        @keyframes fadeUpIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .reveal-card {
+            animation: fadeUpIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Partículas flotantes */
+        .floating-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            animation: floatUpAndFade var(--dur, 1.8s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes floatUpAndFade {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(var(--rot));
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-burgundy selection:text-cream">
+
+    <!-- Estrellas parpadeantes -->
+    <div id="stars-container"></div>
+
+    <!-- Canvas de nieve -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Luces navideñas superiores -->
+    <div class="fixed top-0 left-0 right-0 flex justify-around pointer-events-none z-20 px-4">
+        <div class="w-2.5 h-2.5 rounded-full bg-gold fairy-glow mt-1 animate-pulse"></div>
+        <div class="w-2 h-2 rounded-full bg-amber-200 fairy-glow mt-3 animate-pulse" style="animation-delay: 0.4s"></div>
+        <div class="w-2.5 h-2.5 rounded-full bg-gold fairy-glow mt-1.5 animate-pulse" style="animation-delay: 0.8s"></div>
+        <div class="w-2 h-2 rounded-full bg-amber-100 fairy-glow mt-4 animate-pulse" style="animation-delay: 0.2s"></div>
+        <div class="w-2.5 h-2.5 rounded-full bg-gold fairy-glow mt-2 animate-pulse" style="animation-delay: 1s"></div>
+        <div class="w-2 h-2 rounded-full bg-amber-200 fairy-glow mt-3.5 animate-pulse" style="animation-delay: 0.6s"></div>
+    </div>
+
+    <!-- 1. PORTADA / SOBRE INTERACTIVO -->
+    <main id="envelope-screen" class="relative z-10 min-h-screen flex flex-col items-center justify-center px-6 py-12 text-center transition-all duration-700">
+        
+        <p class="font-sans text-gold/95 text-sm sm:text-base tracking-wide mb-3 bg-white/5 border border-gold/30 px-4 py-1.5 rounded-full backdrop-blur-sm">
+            De: Meli (Oruro) ❄️ Para: Rodrigo (Potosí)
+        </p>
+
+        <h1 class="font-serif italic text-3xl sm:text-5xl font-semibold text-cream mb-12 max-w-lg leading-tight drop-shadow-lg">
+            Feliz Navidad, <span class="text-gold">mi amor</span>
+        </h1>
+
+        <!-- Sobre Sellado -->
+        <div class="envelope-wrapper animate-float mb-12 cursor-pointer" onclick="openCard()">
+            <div id="envelope" class="envelope">
+                <div class="envelope-letter-preview">
+                    <span class="font-serif italic text-burgundy text-lg">Para mi corazón...</span>
+                </div>
+                <div class="envelope-left"></div>
+                <div class="envelope-right"></div>
+                <div class="envelope-bottom"></div>
+                <div class="envelope-flap"></div>
+                
+                <!-- Sello de cera dorado con iniciales M & R -->
+                <div class="wax-seal">
+                    <span class="font-serif font-bold text-[#4a121f] text-xl tracking-tight drop-shadow-sm">
+                        M&amp;R
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botón Abrir Tarjeta -->
+        <button onclick="openCard()" class="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-[#8b1c31] to-[#5a1324] text-cream font-medium tracking-wide shadow-[0_0_25px_rgba(230,194,122,0.3)] border border-gold/60 hover:border-gold hover:scale-105 active:scale-95 transition-all duration-300">
+            <span>Abrir nuestra carta</span>
+            <svg class="w-5 h-5 text-gold transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76"/>
+            </svg>
+        </button>
+
+        <p class="mt-6 text-xs text-cream/50 tracking-widest uppercase">Toca el sobre dorado para abrir</p>
+    </main>
+
+    <!-- INTERIOR DE LA TARJETA -->
+    <div id="card-content" class="hidden relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-12 pb-32 space-y-12">
+        
+        <!-- 2. CARTA PRINCIPAL (TEXTO EXACTO DE MELI) -->
+        <section class="paper-texture text-[#2d1a1e] rounded-3xl p-6 sm:p-12 shadow-[0_20px_60px_rgba(0,0,0,0.6)] border-2 border-gold/50 relative overflow-hidden">
+            <!-- Esquinas ornamentales -->
+            <div class="absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-gold/80 rounded-tl-lg"></div>
+            <div class="absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 border-gold/80 rounded-tr-lg"></div>
+            <div class="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-gold/80 rounded-bl-lg"></div>
+            <div class="absolute bottom-3 right-3 w-8 h-8 border-b-2 border-r-2 border-gold/80 rounded-br-lg"></div>
+
+            <div class="text-center mb-8">
+                <span class="inline-block text-gold text-2xl mb-2">✦</span>
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold text-burgundy">Para Rodrigo, mi corazón:</h2>
+                <div class="w-24 h-0.5 bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mt-3"></div>
+            </div>
+
+            <div class="space-y-5 font-sans text-base sm:text-lg leading-relaxed text-[#3d2529]">
+                <p>
+                    Mi corazón mi mayor deseo está navidad para ti es felicidad tranquilidad, que siempre sientas que tienes alguien contigo y que la vida y el tiempo te van a dar todo lo qué anhelas y mereces, te conozco ya desde hacer años y solo te puedo dar y desear lo mejor para ti mi corazón.
+                </p>
+                <p>
+                    Hoy aún pasamos una navidad muy lejos pero muy cerca en mi pensamiento ya que como lo dije antes tu eres el regalo más bonito que tengo y solo me queda hacértelo saber y darte todo el amor que tengo para ti.
+                </p>
+                <p>
+                    Amor de mi vida te quiero muchísimo y feliz navidad para tí
+                </p>
+            </div>
+
+            <div class="mt-9 text-right font-serif">
+                <p class="italic text-xl sm:text-2xl text-burgundy font-semibold">Con todo mi amor, Meli</p>
+            </div>
+        </section>
+
+        <!-- 3. LÍNEA DEL TIEMPO / CONTADOR DE NUESTRA HISTORIA -->
+        <section class="space-y-6">
+            <div class="text-center">
+                <h3 class="font-serif text-3xl sm:text-4xl text-gold font-semibold">Nuestra Historia</h3>
+                <p class="text-cream/80 text-sm sm:text-base mt-1">Fechas y lugares que nos unen siempre</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Hito 1 -->
+                <div class="bg-[#121e3a]/85 backdrop-blur-md border border-gold/40 rounded-2xl p-6 text-center shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span class="text-2xl mb-2 inline-block">✨</span>
+                        <h4 class="font-serif text-xl font-bold text-gold">21 de diciembre de 2023</h4>
+                        <p class="text-cream/80 text-sm mt-2">El día que nos conocimos y empezó todo.</p>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gold/20">
+                        <span id="days-counter" class="font-serif text-3xl font-bold text-cream">---</span>
+                        <span class="block text-xs uppercase tracking-widest text-gold/80 mt-1">días desde entonces</span>
+                    </div>
+                </div>
+
+                <!-- Hito 2 -->
+                <div class="bg-[#121e3a]/85 backdrop-blur-md border border-gold/40 rounded-2xl p-6 text-center shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span class="text-2xl mb-2 inline-block">❤️</span>
+                        <h4 class="font-serif text-xl font-bold text-gold">20 de cada mes</h4>
+                        <p class="text-cream/80 text-sm mt-2">Nuestro aniversario, celebrando esta nueva etapa juntos.</p>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gold/20">
+                        <span class="font-serif text-xl font-semibold text-cream">Desde nov. 2026</span>
+                        <span class="block text-xs uppercase tracking-widest text-gold/80 mt-1">nuestro mes favorito</span>
+                    </div>
+                </div>
+
+                <!-- Hito 3 -->
+                <div class="bg-[#121e3a]/85 backdrop-blur-md border border-gold/40 rounded-2xl p-6 text-center shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span class="text-2xl mb-2 inline-block">📍</span>
+                        <h4 class="font-serif text-xl font-bold text-gold">Oruro ↔ Potosí</h4>
+                        <p class="text-cream/80 text-sm mt-2">Unidos bajo el mismo cielo de Bolivia.</p>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gold/20">
+                        <span class="font-serif text-2xl font-bold text-cream">~315 km</span>
+                        <span class="block text-xs uppercase tracking-widest text-gold/80 mt-1">0 km en el pensamiento</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. MAZO INTERACTIVO: REGALOS SIMBÓLICOS DE NAVIDAD -->
+        <section class="space-y-6">
+            <div class="text-center">
+                <h3 class="font-serif text-3xl sm:text-4xl text-gold font-semibold">Regalos simbólicos de Navidad</h3>
+                <p class="text-cream/80 text-sm sm:text-base mt-1">Toca cada paquete para abrir lo que guardé para ti</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Regalo 1 -->
+                <div class="gift-card shadow-lg" role="button" tabindex="0" onclick="toggleGift(this, event)" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); toggleGift(this, event); }">
+                    <div class="gift-front relative overflow-hidden bg-gradient-to-br from-[#6e1529] to-[#3d0a16] border border-gold/50 p-6 flex-col items-center justify-center text-center h-full">
+                        <div class="gift-ribbon-v"></div>
+                        <div class="gift-ribbon-h"></div>
+                        <span class="text-3xl mb-2 relative z-10">🎁</span>
+                        <span class="font-serif text-xl font-semibold text-cream relative z-10">Regalo 1: Un frasco de calma y paz</span>
+                        <span class="text-[11px] text-gold/90 mt-3 uppercase tracking-widest relative z-10">Toca para abrir</span>
+                    </div>
+                    <div class="gift-back paper-texture text-[#2d1a1e] border-2 border-gold p-6 flex-col items-center justify-center text-center h-full gap-2">
+                        <span class="text-2xl">🫙</span>
+                        <h4 class="font-serif text-lg font-bold text-burgundy">Un frasco de calma y paz</h4>
+                        <p class="font-sans text-sm sm:text-base text-[#3d2529] leading-relaxed">
+                            Para que en los días pesados siempre recuerdes que tienes un refugio en mí.
+                        </p>
+                        <span class="text-[10px] text-burgundy/60 mt-1 uppercase tracking-widest">Toca para cerrar</span>
+                    </div>
+                </div>
+
+                <!-- Regalo 2 -->
+                <div class="gift-card shadow-lg" role="button" tabindex="0" onclick="toggleGift(this, event)" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); toggleGift(this, event); }">
+                    <div class="gift-front relative overflow-hidden bg-gradient-to-br from-[#1b2b4a] to-[#0e172a] border border-gold/50 p-6 flex-col items-center justify-center text-center h-full">
+                        <div class="gift-ribbon-v"></div>
+                        <div class="gift-ribbon-h"></div>
+                        <span class="text-3xl mb-2 relative z-10">🎀</span>
+                        <span class="font-serif text-xl font-semibold text-cream relative z-10">Regalo 2: Un puente de estrellas</span>
+                        <span class="text-[11px] text-gold/90 mt-3 uppercase tracking-widest relative z-10">Toca para abrir</span>
+                    </div>
+                    <div class="gift-back paper-texture text-[#2d1a1e] border-2 border-gold p-6 flex-col items-center justify-center text-center h-full gap-2">
+                        <span class="text-2xl">🌌</span>
+                        <h4 class="font-serif text-lg font-bold text-burgundy">Un puente de estrellas entre Oruro y Potosí</h4>
+                        <p class="font-sans text-sm sm:text-base text-[#3d2529] leading-relaxed">
+                            Porque la distancia solo nos separa en el mapa, no en el corazón.
+                        </p>
+                        <span class="text-[10px] text-burgundy/60 mt-1 uppercase tracking-widest">Toca para cerrar</span>
+                    </div>
+                </div>
+
+                <!-- Regalo 3 -->
+                <div class="gift-card shadow-lg" role="button" tabindex="0" onclick="toggleGift(this, event)" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); toggleGift(this, event); }">
+                    <div class="gift-front relative overflow-hidden bg-gradient-to-br from-[#6e1529] to-[#3d0a16] border border-gold/50 p-6 flex-col items-center justify-center text-center h-full">
+                        <div class="gift-ribbon-v"></div>
+                        <div class="gift-ribbon-h"></div>
+                        <span class="text-3xl mb-2 relative z-10">🎁</span>
+                        <span class="font-serif text-xl font-semibold text-cream relative z-10">Regalo 3: Un abrazo de los largos</span>
+                        <span class="text-[11px] text-gold/90 mt-3 uppercase tracking-widest relative z-10">Toca para abrir</span>
+                    </div>
+                    <div class="gift-back paper-texture text-[#2d1a1e] border-2 border-gold p-6 flex-col items-center justify-center text-center h-full gap-2">
+                        <span class="text-2xl">🫂</span>
+                        <h4 class="font-serif text-lg font-bold text-burgundy">Un abrazo de los largos</h4>
+                        <p class="font-sans text-sm sm:text-base text-[#3d2529] leading-relaxed">
+                            Guardado y listo para cobrarse con intereses apenas nos veamos.
+                        </p>
+                        <span class="text-[10px] text-burgundy/60 mt-1 uppercase tracking-widest">Toca para cerrar</span>
+                    </div>
+                </div>
+
+                <!-- Regalo 4 -->
+                <div class="gift-card shadow-lg" role="button" tabindex="0" onclick="toggleGift(this, event)" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); toggleGift(this, event); }">
+                    <div class="gift-front relative overflow-hidden bg-gradient-to-br from-[#1b2b4a] to-[#0e172a] border border-gold/50 p-6 flex-col items-center justify-center text-center h-full">
+                        <div class="gift-ribbon-v"></div>
+                        <div class="gift-ribbon-h"></div>
+                        <span class="text-3xl mb-2 relative z-10">🎀</span>
+                        <span class="font-serif text-xl font-semibold text-cream relative z-10">Regalo 4: Una cajita de confianza</span>
+                        <span class="text-[11px] text-gold/90 mt-3 uppercase tracking-widest relative z-10">Toca para abrir</span>
+                    </div>
+                    <div class="gift-back paper-texture text-[#2d1a1e] border-2 border-gold p-6 flex-col items-center justify-center text-center h-full gap-2">
+                        <span class="text-2xl">✨</span>
+                        <h4 class="font-serif text-lg font-bold text-burgundy">Una cajita de confianza y buenos deseos</h4>
+                        <p class="font-sans text-sm sm:text-base text-[#3d2529] leading-relaxed">
+                            Para recordarte cada día que vas a lograr todo lo que anhelas.
+                        </p>
+                        <span class="text-[10px] text-burgundy/60 mt-1 uppercase tracking-widest">Toca para cerrar</span>
+                    </div>
+                </div>
+
+                <!-- Regalo 5 -->
+                <div class="gift-card sm:col-span-2 lg:col-span-2 shadow-lg" role="button" tabindex="0" onclick="toggleGift(this, event)" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); toggleGift(this, event); }">
+                    <div class="gift-front relative overflow-hidden bg-gradient-to-r from-[#6e1529] via-[#2c1934] to-[#1b2b4a] border border-gold/50 p-6 flex-col items-center justify-center text-center h-full">
+                        <div class="gift-ribbon-v"></div>
+                        <div class="gift-ribbon-h"></div>
+                        <span class="text-3xl mb-2 relative z-10">🎁</span>
+                        <span class="font-serif text-xl sm:text-2xl font-semibold text-cream relative z-10">Regalo 5: Todo mi amor</span>
+                        <span class="text-[11px] text-gold/90 mt-3 uppercase tracking-widest relative z-10">Toca para abrir</span>
+                    </div>
+                    <div class="gift-back paper-texture text-[#2d1a1e] border-2 border-gold p-6 flex-col items-center justify-center text-center h-full gap-2">
+                        <span class="text-2xl">❤️</span>
+                        <h4 class="font-serif text-xl font-bold text-burgundy">Todo mi amor</h4>
+                        <p class="font-sans text-base sm:text-lg text-[#3d2529] leading-relaxed">
+                            Envuelto sin fecha de caducidad para mi amor de mi vida.
+                        </p>
+                        <span class="text-[10px] text-burgundy/60 mt-1 uppercase tracking-widest">Toca para cerrar</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. CUPONES NAVIDEÑOS CANJEABLES -->
+        <section class="space-y-6 pt-2">
+            <div class="text-center">
+                <h3 class="font-serif text-3xl sm:text-4xl text-gold font-semibold">Cupones Navideños</h3>
+                <p class="text-cream/80 text-sm sm:text-base mt-1">Toca un cupón para canjearlo con magia</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Cupón 1 -->
+                <div class="coupon-card relative bg-cream text-[#2d1a1e] rounded-2xl p-5 border-2 border-dashed border-gold flex flex-col justify-between gap-4 shadow-xl cursor-pointer transition-all hover:scale-[1.02]" onclick="redeemCoupon(this, event)">
+                    <div class="flex items-start gap-3">
+                        <div class="text-3xl shrink-0">🫂</div>
+                        <div>
+                            <h4 class="font-serif text-xl font-bold text-burgundy leading-tight">Vale por un abrazo eterno cuando nos veamos</h4>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <span class="coupon-badge px-4 py-1.5 rounded-full bg-burgundy text-cream text-xs font-semibold uppercase tracking-wider transition-all">Canjear</span>
+                    </div>
+                </div>
+
+                <!-- Cupón 2 -->
+                <div class="coupon-card relative bg-cream text-[#2d1a1e] rounded-2xl p-5 border-2 border-dashed border-gold flex flex-col justify-between gap-4 shadow-xl cursor-pointer transition-all hover:scale-[1.02]" onclick="redeemCoupon(this, event)">
+                    <div class="flex items-start gap-3">
+                        <div class="text-3xl shrink-0">✨</div>
+                        <div>
+                            <h4 class="font-serif text-xl font-bold text-burgundy leading-tight">Vale por una cita sorpresa (tú eliges el plan)</h4>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <span class="coupon-badge px-4 py-1.5 rounded-full bg-burgundy text-cream text-xs font-semibold uppercase tracking-wider transition-all">Canjear</span>
+                    </div>
+                </div>
+
+                <!-- Cupón 3 -->
+                <div class="coupon-card relative bg-cream text-[#2d1a1e] rounded-2xl p-5 border-2 border-dashed border-gold flex flex-col justify-between gap-4 shadow-xl cursor-pointer transition-all hover:scale-[1.02]" onclick="redeemCoupon(this, event)">
+                    <div class="flex items-start gap-3">
+                        <div class="text-3xl shrink-0">🎬</div>
+                        <div>
+                            <h4 class="font-serif text-xl font-bold text-burgundy leading-tight">Vale por una noche de pelis y comida rica sin prisas</h4>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <span class="coupon-badge px-4 py-1.5 rounded-full bg-burgundy text-cream text-xs font-semibold uppercase tracking-wider transition-all">Canjear</span>
+                    </div>
+                </div>
+
+                <!-- Cupón 4 -->
+                <div class="coupon-card relative bg-cream text-[#2d1a1e] rounded-2xl p-5 border-2 border-dashed border-gold flex flex-col justify-between gap-4 shadow-xl cursor-pointer transition-all hover:scale-[1.02]" onclick="redeemCoupon(this, event)">
+                    <div class="flex items-start gap-3">
+                        <div class="text-3xl shrink-0">🥰</div>
+                        <div>
+                            <h4 class="font-serif text-xl font-bold text-burgundy leading-tight">Vale por un día entero de mimos y consentirte</h4>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <span class="coupon-badge px-4 py-1.5 rounded-full bg-burgundy text-cream text-xs font-semibold uppercase tracking-wider transition-all">Canjear</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. BOTÓN FINAL INTERACTIVO: ABRAZO DE ORURO A POTOSÍ -->
+        <section class="text-center pt-6">
+            <div class="inline-block w-full max-w-lg bg-white/10 backdrop-blur-md border border-gold/40 rounded-3xl p-7 sm:p-9 shadow-2xl">
+                <p class="font-serif italic text-xl text-cream mb-5">¿Listo para recibir un abrazo bien fuerte?</p>
+                
+                <button id="hug-btn" onclick="sendVirtualHug(event)" class="inline-flex items-center justify-center gap-3 px-7 py-4 rounded-full bg-gradient-to-r from-gold to-[#cfa24e] text-[#2d1a1e] font-semibold shadow-lg hover:brightness-110 active:scale-95 transition-all">
+                    <span>Enviar un abrazo de Oruro a Potosí</span>
+                    <span class="text-xl">🤗</span>
+                </button>
+
+                <div class="mt-5 space-y-2">
+                    <p class="text-sm text-cream/85">
+                        Abrazos enviados: <span id="hug-count" class="font-bold text-gold text-lg">0</span>
+                    </p>
+                    <p id="hug-message" class="font-serif italic text-gold text-lg min-h-[28px] transition-opacity duration-300"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pie de página -->
+        <footer class="text-center pt-4 text-cream/55 text-xs">
+            Hecho con todo mi amor por Meli para Rodrigo • Navidad 2026 • Oruro ↔ Potosí
+        </footer>
+    </div>
+
+    <!-- Botón flotante para pausar/reanudar la nieve -->
+    <button id="snow-toggle" onclick="toggleSnow()" title="Pausar/Reanudar nieve" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#131e3a]/85 backdrop-blur-md border border-gold/40 text-cream text-xs font-medium shadow-xl hover:border-gold transition-all">
+        <span id="snow-icon">❄️</span>
+        <span id="snow-text">Pausar nieve</span>
+    </button>
+
+    <script>
+        /* ==========================================
+           4.5. ABRIR / CERRAR REGALOS SIMBÓLICOS
+           ========================================== */
+        function toggleGift(cardEl, event) {
+            const willOpen = !cardEl.classList.contains('abierto');
+            cardEl.classList.toggle('abierto');
+
+            if (willOpen) {
+                const rect = cardEl.getBoundingClientRect();
+                const x = (event && event.clientX) ? event.clientX : rect.left + rect.width / 2;
+                const y = (event && event.clientY) ? event.clientY : rect.top + rect.height / 2;
+                createBurst(x, y, ['✨', '🌟', '💛', '🎁'], 14);
+            }
+        }
+
+        /* ==========================================
+           5. CANJEAR CUPONES NAVIDEÑOS
+           ========================================== */
+        function redeemCoupon(cardEl, event) {
+            if (cardEl.classList.contains('redeemed')) return;
+            cardEl.classList.add('redeemed', 'bg-[#f4ebd9]', 'border-gold/80');
+            cardEl.classList.remove('bg-cream', 'cursor-pointer', 'hover:scale-[1.02]');
+
+            const badge = cardEl.querySelector('.coupon-badge');
+            badge.textContent = 'Canjeado ✓';
+            badge.classList.remove('bg-burgundy', 'text-cream');
+            badge.classList.add('bg-gold', 'text-[#2d1a1e]');
+
+            const rect = cardEl.getBoundingClientRect();
+            const x = event.clientX || rect.left + rect.width / 2;
+            const y = event.clientY || rect.top + rect.height / 2;
+            createBurst(x, y, ['✨', '🌟', '💛', '✦'], 16);
+        }
+
+        /* ==========================================
+           6. CONTADOR DE ABRAZOS Y MENSAJES TIERNOS
+           ========================================== */
+        let hugCount = 0;
+        const sweetMessages = [
+            "¡Abrazo enviado directo a Potosí, mi amor! ❤️",
+            "Apretándote muy fuerte en mi pensamiento, corazón.",
+            "Te quiero muchísimo, amor de mi vida.",
+            "0 km entre nosotros ahora mismo, Rodrigo ✨",
+            "¡Otro abrazo de Oruro a Potosí para mi corazón!"
+        ];
+
+        function sendVirtualHug(event) {
+            hugCount++;
+            document.getElementById('hug-count').textContent = hugCount;
+
+            const msgEl = document.getElementById('hug-message');
+            const randomMsg = sweetMessages[Math.floor(Math.random() * sweetMessages.length)];
+            msgEl.style.opacity = '0';
+            setTimeout(() => {
+                msgEl.textContent = randomMsg;
+                msgEl.style.opacity = '1';
+            }, 120);
+
+            const btn = document.getElementById('hug-btn');
+            const rect = btn.getBoundingClientRect();
+            const x = event.clientX || rect.left + rect.width / 2;
+            const y = event.clientY || rect.top + rect.height / 2;
+
+            createBurst(x, y, ['❤️', '🤗', '✨', '💕', '🌟'], 20);
+        }
+
+        /* ==========================================
+           UTILIDAD: PARTÍCULAS FLOTANTES
+           ========================================== */
+        function createBurst(originX, originY, emojis, count) {
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('span');
+                el.className = 'floating-particle text-xl sm:text-2xl';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = `${originX}px`;
+                el.style.top = `${originY}px`;
+
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * 140 + 40;
+                const tx = Math.cos(angle) * dist;
+                const ty = Math.sin(angle) * dist - 60;
+                const rot = `${Math.random() * 60 - 30}deg`;
+                const dur = `${Math.random() * 0.8 + 1.1}s`;
+
+                el.style.setProperty('--tx', `${tx}px`);
+                el.style.setProperty('--ty', `${ty}px`);
+                el.style.setProperty('--rot', rot);
+                el.style.setProperty('--dur', dur);
+
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 2000);
+            }
+        }
+    </script>
+</body>
+</html>
+```

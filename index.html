@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Feliz Navidad, Rodrigo ✨ | De Meli</title>
+  <title>Feliz Navidad, corazón ❤️ ✨ | De Meli</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Great+Vibes&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -59,19 +59,6 @@
     header {
       text-align: center;
       padding: 16px 10px 6px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 6px 16px;
-      border-radius: 999px;
-      background: rgba(245, 208, 122, 0.12);
-      border: 1px solid var(--border-glass);
-      color: var(--gold);
-      font-size: 0.85rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 10px;
     }
 
     h1 {
@@ -358,38 +345,6 @@
       cursor: default;
     }
 
-    .hug-box {
-      background: var(--card-glass);
-      border: 1px solid var(--border-glass);
-      border-radius: 20px;
-      padding: 24px 18px;
-      text-align: center;
-      backdrop-filter: blur(8px);
-    }
-
-    .hug-btn {
-      margin-top: 12px;
-      padding: 13px 28px;
-      font-size: 1rem;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      background: linear-gradient(135deg, #c23b4f, #8b1e2f);
-      color: var(--cream);
-      font-weight: 700;
-      font-family: 'Nunito', sans-serif;
-      box-shadow: 0 8px 22px rgba(158, 42, 59, 0.45);
-      transition: transform 0.18s ease;
-    }
-
-    #hug-message {
-      margin-top: 14px;
-      min-height: 24px;
-      color: var(--gold);
-      font-weight: 600;
-      font-size: 0.98rem;
-    }
-
     .sparkle {
       position: fixed;
       pointer-events: none;
@@ -426,7 +381,6 @@
 
   <div class="container">
     <header>
-      <div class="badge">Oruro ✨ Potosí</div>
       <h1>Feliz Navidad, mi amor</h1>
       <p class="subtitle">Una tarjeta hecha con todo mi corazón para ti, Rodrigo 🎄❤️</p>
     </header>
@@ -466,7 +420,7 @@
 
     <section>
       <h2 class="section-title">5 Regalos Simbólicos</h2>
-      <p class="section-sub">Toca cada paquete para descubrir lo que te mando desde Oruro hasta Potosí</p>
+      <p class="section-sub">Toca cada paquete para descubrir lo que te mando con todo mi cariño</p>
       <div class="gifts-grid">
         <div class="gift-card">
           <div class="gift-front">
@@ -500,7 +454,7 @@
           </div>
           <div class="gift-back">
             <h4>Un Abrazo Eterno</h4>
-            <p>Para abrigarte en el frío de Potosí cada vez que me pienses, mientras llega el día de dártelo en persona.</p>
+            <p>Para abrigarte en los días fríos cada vez que me pienses, mientras llega el día de dártelo en persona.</p>
           </div>
         </div>
 
@@ -546,7 +500,7 @@
         </div>
         <div class="coupon">
           <h4>🤗 Abrazo de 10 minutos</h4>
-          <p>Sin prisas ni relojes, para compensar toda la distancia entre Oruro y Potosí.</p>
+          <p>Sin prisas ni relojes, para compensar toda la distancia.</p>
           <button type="button" class="btn-gold">Canjear</button>
         </div>
         <div class="coupon">
@@ -555,13 +509,6 @@
           <button type="button" class="btn-gold">Canjear</button>
         </div>
       </div>
-    </section>
-
-    <section class="hug-box">
-      <h2 class="section-title">¿Me extrañas ahorita?</h2>
-      <p class="section-sub">Presiona el botón cada vez que necesites un abrazo mío</p>
-      <button type="button" class="hug-btn" id="hug-btn">Mandar abrazo de Oruro a Potosí ❤️</button>
-      <div id="hug-message"></div>
     </section>
 
     <footer>Hecho con amor por Meli para Rodrigo • Navidad</footer>
@@ -617,24 +564,6 @@
           spawnSparkles(rect.left + rect.width / 2, rect.top, ['✨', '🎄', '❤️']);
         });
       });
-
-      const hugPhrases = [
-        'Un abrazo enorme para ti, mi corazón ❤️',
-        'Te quiero muchísimo, amor de mi vida ✨',
-        'Ojalá pudiera teletransportarme de Oruro a Potosí ahora mismo 🤗',
-        'Eres el regalo más bonito que tengo, mi amor 💛',
-        'Feliz Navidad, amor. Siempre estoy contigo 🎄'
-      ];
-      let hugIndex = 0;
-      const hugBtn = document.getElementById('hug-btn');
-      if (hugBtn) {
-        hugBtn.addEventListener('click', (e) => {
-          const msg = document.getElementById('hug-message');
-          if (msg) msg.textContent = hugPhrases[hugIndex % hugPhrases.length];
-          hugIndex++;
-          spawnSparkles(e.clientX || window.innerWidth / 2, e.clientY || 500, ['❤️', '✨', '🤗']);
-        });
-      }
 
       function spawnSparkles(x, y, emojis) {
         for (let i = 0; i < 6; i++) {
